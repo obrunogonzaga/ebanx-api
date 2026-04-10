@@ -60,25 +60,25 @@ Each task maps to one commit. Tasks are ordered so every commit compiles and exi
 
 **Commit:** `feat: add account service with business logic`
 
-- [ ] Create `service/account_service.go`
-- [ ] Constructor receives `store.AccountStore`
-- [ ] Implement `Reset()` — delegates to store
-- [ ] Implement `GetBalance(id)` — returns error if not found
-- [ ] Implement `Deposit(destination, amount)` — creates account if needed
-- [ ] Implement `Withdraw(origin, amount)` — error if not found
-- [ ] Implement `Transfer(origin, destination, amount)` — error if origin not found, uses `WithLock` for atomicity
+- [x] Create `service/account_service.go`
+- [x] Constructor receives `store.AccountStore`
+- [x] Implement `Reset()` — delegates to store
+- [x] Implement `GetBalance(id)` — returns error if not found
+- [x] Implement `Deposit(destination, amount)` — creates account if needed
+- [x] Implement `Withdraw(origin, amount)` — error if not found
+- [x] Implement `Transfer(origin, destination, amount)` — error if origin not found, uses `store.Transfer` for atomicity (per NOTES.md Option 1)
 
 **Tests** (`service/account_service_test.go`):
-- [ ] Deposit to new account → creates with correct balance
-- [ ] Deposit to existing account → adds correctly
-- [ ] Withdraw from non-existing account → `ErrAccountNotFound`
-- [ ] Withdraw from existing account → subtracts correctly
-- [ ] Transfer from non-existing origin → `ErrAccountNotFound`
-- [ ] Transfer success → origin debited, destination credited
-- [ ] Transfer auto-creates destination
-- [ ] GetBalance existing → correct value
-- [ ] GetBalance non-existing → `ErrAccountNotFound`
-- [ ] Reset → clears all accounts
+- [x] Deposit to new account → creates with correct balance
+- [x] Deposit to existing account → adds correctly
+- [x] Withdraw from non-existing account → `ErrAccountNotFound`
+- [x] Withdraw from existing account → subtracts correctly
+- [x] Transfer from non-existing origin → `ErrAccountNotFound`
+- [x] Transfer success → origin debited, destination credited
+- [x] Transfer auto-creates destination
+- [x] GetBalance existing → correct value
+- [x] GetBalance non-existing → `ErrAccountNotFound`
+- [x] Reset → clears all accounts
 
 **Verification:** `go test ./service/... ./store/...` passes.
 

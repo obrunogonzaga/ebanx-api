@@ -60,15 +60,17 @@ type AccountStore interface {
     Get(id string) (balance int, exists bool)
     Upsert(id string, balance int)
     Reset()
+    Transfer(from, to string, amount int) (fromBal, toBal int, err error)
 }
 ```
 
 **Implementation:** `MemoryStore`
 
 - `accounts map[string]int` — key is account ID, value is balance
-- `mu sync.RWMutex` — RLock for Get, Lock for Upsert and Reset
+- `mu sync.RWMutex` — RLock for Get, Lock for Upsert/Reset/Transfer
 - Get uses `RLock` (concurrent reads allowed)
-- Upsert and Reset use `Lock` (exclusive write)
+- Upsert, Reset, and Transfer use `Lock` (exclusive write)
+- Transfer is a single atomic operation (debit origin, credit destination) under one lock; returns `model.ErrAccountNotFound` when origin is missing and does NOT create destination in that case
 
 ### Service Layer — `service.AccountService`
 
@@ -96,22 +98,9 @@ func (s *AccountService) Transfer(origin, destination string, amount int) (model
 
 **Transfer atomicity:**
 
-Since the store uses a mutex, transfer calls `store.Get` + `store.Upsert` + `store.Upsert` within a single service method. For true atomicity under the in-memory model, the store needs a method or the service needs direct lock access.
+Atomic transfer lives on the store as `Transfer(from, to, amount)`. Everything runs under a single `mu.Lock()`, so debit and credit are indivisible. The service layer is a thin wrapper that maps the returned balances into `model.AccountInfo` pairs.
 
-**Approach:** Add a `Lock()` / `Unlock()` method to the store interface, or handle transfer as a single store operation. Simpler: make the store expose a `Transfer(from, to string, amount int) error` method that does everything under one lock.
-
-**Final decision:** Keep the store simple with Get/Upsert/Reset. Add a `WithLock(fn func())` method so the service can group operations atomically:
-
-```go
-type AccountStore interface {
-    Get(id string) (balance int, exists bool)
-    Upsert(id string, balance int)
-    Reset()
-    WithLock(fn func())
-}
-```
-
-This keeps store logic minimal while allowing the service to compose atomic operations.
+An earlier design proposed a `WithLock(fn func())` primitive, but `sync.RWMutex` is not reentrant — calling `Get`/`Upsert` inside `fn` would deadlock — so it was dropped in favour of the dedicated `Transfer` method. See `docs/NOTES.md`.
 
 ### Handler Layer — `handler.Handler`
 

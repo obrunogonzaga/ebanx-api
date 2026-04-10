@@ -76,3 +76,51 @@ Task 4 then implements `service.Transfer` as a thin wrapper that calls
 under the lock. Moot once `WithLock` is removed per Option 1. If we keep
 `WithLock` for any reason, strengthen the test with a concurrent writer
 that must block until the fn finishes.
+
+---
+
+## [Task 5] Deposit/Withdraw read-modify-write is not atomic
+
+**Surfaced during:** Task 4 code review.
+
+### Problem
+
+`service.Deposit` and `service.Withdraw` do `store.Get` → compute →
+`store.Upsert` across two separate lock cycles. Two concurrent
+`Deposit("100", 10)` calls can both read `bal=0` and both write `10`,
+losing one deposit. Same race for `Withdraw`.
+
+`Transfer` was already pushed into the store to avoid exactly this, so
+leaving `Deposit`/`Withdraw` split is inconsistent. PRD doesn't demand
+concurrency at scale, but SPECS §Concurrency Model claims "basic
+thread-safety" — which this violates.
+
+### Fix (for Task 5 or a dedicated refactor commit)
+
+Add a single primitive to `AccountStore`:
+
+```go
+Add(id string, delta int) (balance int, existed bool)
+```
+
+Implementation: one `mu.Lock()`, `accounts[id] += delta`, return new
+balance and whether the key existed before. Service layer:
+
+- `Deposit(dest, amt)` → `bal, _ := store.Add(dest, +amt)` → info.
+- `Withdraw(origin, amt)` → `bal, existed := store.Add(origin, -amt)`;
+  if `!existed`, revert with `store.Add(origin, +amt)` and return
+  `ErrAccountNotFound`. Or better: add a `Withdraw(id, amount)` store
+  method that checks existence and subtracts under one lock (symmetric
+  to `Transfer`).
+
+**Recommendation:** symmetry with `Transfer` wins — add `Deposit` and
+`Withdraw` to the store interface as atomic primitives, keep the
+service as a thin mapping layer. Small store, simple service.
+
+### Why deferred
+
+Task 4 scope is "add service with business logic", not "rewrite store
+primitives". Fixing this now would snowball the commit. Task 5 (HTTP
+handlers) will expose these service methods via HTTP, so the handler
+tests will be the first thing that could exercise concurrency — fix
+here before handler lands.

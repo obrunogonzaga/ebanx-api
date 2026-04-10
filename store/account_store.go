@@ -1,12 +1,16 @@
 package store
 
-import "sync"
+import (
+	"sync"
+
+	"github.com/brunogonzaga/ebanx-api/model"
+)
 
 type AccountStore interface {
 	Get(id string) (balance int, exists bool)
 	Upsert(id string, balance int)
 	Reset()
-	WithLock(fn func())
+	Transfer(from, to string, amount int) (fromBal, toBal int, err error)
 }
 
 type MemoryStore struct {
@@ -37,10 +41,19 @@ func (s *MemoryStore) Reset() {
 	s.accounts = make(map[string]int)
 }
 
-// WithLock runs fn under exclusive lock. fn must not call Get/Upsert/Reset
-// on this store (sync.RWMutex is not reentrant).
-func (s *MemoryStore) WithLock(fn func()) {
+func (s *MemoryStore) Transfer(from, to string, amount int) (int, int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	fn()
+	fromBal, ok := s.accounts[from]
+	if !ok {
+		return 0, 0, model.ErrAccountNotFound
+	}
+	if from == to {
+		return fromBal, fromBal, nil
+	}
+	fromBal -= amount
+	toBal := s.accounts[to] + amount
+	s.accounts[from] = fromBal
+	s.accounts[to] = toBal
+	return fromBal, toBal, nil
 }
