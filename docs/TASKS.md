@@ -88,28 +88,28 @@ Each task maps to one commit. Tasks are ordered so every commit compiles and exi
 
 **Commit:** `feat: add HTTP handlers`
 
-- [ ] Create `handler/handler.go`
-- [ ] Constructor receives `*service.AccountService`
-- [ ] `HandleReset` → calls service.Reset(), writes `200 "OK"`
-- [ ] `HandleBalance` → reads `account_id` from query, calls GetBalance
+- [x] Create `handler/handler.go`
+- [x] Constructor receives `*service.AccountService`
+- [x] `HandleReset` → calls service.Reset(), writes `200 "OK"`
+- [x] `HandleBalance` → reads `account_id` from query, calls GetBalance
   - Found: `200` + balance as plain text
   - Not found: `404` + `0` as plain text
-- [ ] `HandleEvent` → decodes JSON body into `model.Event`, switches on `type`:
+- [x] `HandleEvent` → decodes JSON body into `model.Event`, switches on `type`:
   - `deposit`: calls Deposit, responds `201` + JSON
   - `withdraw`: calls Withdraw, responds `201` + JSON or `404 0`
   - `transfer`: calls Transfer, responds `201` + JSON or `404 0`
 
 **Tests** (`handler/handler_test.go`):
-- [ ] Full EBANX test sequence using `httptest.NewRecorder`
-- [ ] POST /reset → 200, body "OK"
-- [ ] GET /balance non-existing → 404, body "0"
-- [ ] POST deposit new account → 201, correct JSON
-- [ ] POST deposit existing → 201, correct JSON with accumulated balance
-- [ ] GET /balance existing → 200, correct balance as text
-- [ ] POST withdraw non-existing → 404, body "0"
-- [ ] POST withdraw existing → 201, correct JSON
-- [ ] POST transfer success → 201, correct JSON with both accounts
-- [ ] POST transfer non-existing origin → 404, body "0"
+- [x] Full EBANX test sequence using `httptest.NewRecorder`
+- [x] POST /reset → 200, body "OK"
+- [x] GET /balance non-existing → 404, body "0"
+- [x] POST deposit new account → 201, correct JSON
+- [x] POST deposit existing → 201, correct JSON with accumulated balance
+- [x] GET /balance existing → 200, correct balance as text
+- [x] POST withdraw non-existing → 404, body "0"
+- [x] POST withdraw existing → 201, correct JSON
+- [x] POST transfer success → 201, correct JSON with both accounts
+- [x] POST transfer non-existing origin → 404, body "0"
 
 **Verification:** `go test ./...` all green.
 
