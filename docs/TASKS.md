@@ -24,11 +24,11 @@ Each task maps to one commit. Tasks are ordered so every commit compiles and exi
 
 **Commit:** `feat: add domain models`
 
-- [ ] Create `model/model.go`
-- [ ] Define `Event` struct (input for POST /event)
-- [ ] Define `AccountInfo` struct (account in responses)
-- [ ] Define `DepositResponse`, `WithdrawResponse`, `TransferResponse`
-- [ ] Define `ErrAccountNotFound` sentinel error
+- [x] Create `model/model.go`
+- [x] Define `Event` struct (input for POST /event)
+- [x] Define `AccountInfo` struct (account in responses)
+- [x] Define `DepositResponse`, `WithdrawResponse`, `TransferResponse`
+- [x] Define `ErrAccountNotFound` sentinel error
 
 **Verification:** `go build ./...` compiles.
 
