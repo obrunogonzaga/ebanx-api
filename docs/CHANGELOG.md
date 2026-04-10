@@ -14,3 +14,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `ebanks-reviewer` agent (`.claude/agents/ebanks-reviewer.md`) enforcing SPECS.md/PRD.md contracts, Clean Arch layering, HTTP response rules, atomicity, error mapping, stdlib-only, security, performance, per-layer test coverage, and conventional commits.
 - `ebanks-qa` skill (`.claude/skills/ebanks-qa/SKILL.md`) running gofmt → vet → build → `go test -race` pipeline, stopping at first failure.
 - Task 5 — HTTP handlers in `handler/handler.go`: `HandleReset` (200 "OK"), `HandleBalance` (200 plain text / 404 "0"), `HandleEvent` (deposit/withdraw/transfer with JSON 201 or 404 "0"). Integration tests in `handler/handler_test.go` (10 tests including full EBANX sequence).
+- Task 6 — Wired `main.go`: MemoryStore → AccountService → Handler, routes on `http.ServeMux` (Go 1.22 method patterns), PORT env var (default 8080).

@@ -119,7 +119,7 @@ Each task maps to one commit. Tasks are ordered so every commit compiles and exi
 
 **Commit:** `feat: wire dependencies and start server`
 
-- [ ] In `main.go`:
+- [x] In `main.go`:
   - Create `MemoryStore`
   - Create `AccountService` with store
   - Create `Handler` with service
@@ -129,7 +129,7 @@ Each task maps to one commit. Tasks are ordered so every commit compiles and exi
     - `POST /event` → HandleEvent
   - Read `PORT` from env (default `8080`)
   - Start server with `http.ListenAndServe`
-- [ ] Add log output on startup: `"Server running on :8080"`
+- [x] Add log output on startup: `"Server running on :8080"`
 
 **Verification:** `go run main.go` starts, manual curl tests pass.
 
