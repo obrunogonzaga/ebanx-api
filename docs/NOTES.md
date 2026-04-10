@@ -124,3 +124,50 @@ primitives". Fixing this now would snowball the commit. Task 5 (HTTP
 handlers) will expose these service methods via HTTP, so the handler
 tests will be the first thing that could exercise concurrency — fix
 here before handler lands.
+
+---
+
+## [Review] Full codebase audit against SPECS.md — 2026-04-10
+
+**Author:** Claude (ebanks-reviewer agent)
+
+### Blockers (2)
+
+1. **Race condition in `Deposit` and `Withdraw`** (`service/account_service.go:29-42`)
+   `Get` (RLock) then `Upsert` (Lock) is not atomic. Two concurrent deposits
+   of 10 into a fresh account can both read 0 and write 10 instead of 20.
+   Needs atomic store primitive.
+
+2. **Handler layer does not exist** — no `HandleReset`, `HandleBalance`,
+   `HandleEvent`, no route wiring in `main.go`. Project produces no working
+   binary.
+
+### Major (3)
+
+1. **`WithLock` absent from store** (`store/account_store.go`) — SPECS.md
+   Task 3 requires `WithLock(func())` on the interface but it was never
+   implemented. Task 3 checkbox marked incorrectly in TASKS.md.
+
+2. **`Withdraw` same race as `Deposit`** — identical two-lock gap pattern.
+
+3. **No `handler_test.go`** — SPECS.md requires HTTP-level coverage with
+   `httptest.NewRecorder`. Zero coverage of HTTP contract.
+
+### Minor (4)
+
+1. No concurrent tests for `Deposit`/`Withdraw` (only `Transfer` covered).
+2. Test constants named `errUnexpected`/`errExpectedNotFound` are format
+   strings, not error values — misleading names.
+3. TODO comment in `main.go` (`// wired in Task 6`) — remove when wiring done.
+4. Possible duplicate file `CLAUDE.MD` vs `CLAUDE.md` in root.
+
+### Passed
+
+- Model structs match SPECS.md exactly, stdlib-only deps
+- Clean layer boundaries: `model/` → `store/` → `service/`, no upward leaks
+- `Transfer` on store is correctly atomic under single `Lock`
+- Lock hierarchy correct: `RLock` for reads, `Lock` for writes
+- All test names camelCase (go:S100 compliant)
+- `ErrAccountNotFound` sentinel used correctly with `errors.Is`
+- Concurrent `Transfer` test: 50 goroutines × 100 ops, race-detector safe
+- Conventional commit format throughout history
