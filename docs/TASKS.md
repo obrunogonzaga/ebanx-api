@@ -38,19 +38,19 @@ Each task maps to one commit. Tasks are ordered so every commit compiles and exi
 
 **Commit:** `feat: add in-memory account store`
 
-- [ ] Create `store/account_store.go`
-- [ ] Define `AccountStore` interface: `Get`, `Upsert`, `Reset`, `WithLock`
-- [ ] Implement `MemoryStore` with `map[string]int` + `sync.RWMutex`
-- [ ] `Get` uses `RLock`, `Upsert`/`Reset` use `Lock`
-- [ ] `WithLock` takes a `func()` and runs it under `Lock`
-- [ ] Constructor: `NewMemoryStore() *MemoryStore`
+- [x] Create `store/account_store.go`
+- [x] Define `AccountStore` interface: `Get`, `Upsert`, `Reset`, `WithLock`
+- [x] Implement `MemoryStore` with `map[string]int` + `sync.RWMutex`
+- [x] `Get` uses `RLock`, `Upsert`/`Reset` use `Lock`
+- [x] `WithLock` takes a `func()` and runs it under `Lock`
+- [x] Constructor: `NewMemoryStore() *MemoryStore`
 
 **Tests** (`store/account_store_test.go`):
-- [ ] Get on empty store returns `0, false`
-- [ ] Upsert then Get returns correct balance
-- [ ] Upsert overwrites previous value
-- [ ] Reset clears everything
-- [ ] WithLock executes function under lock
+- [x] Get on empty store returns `0, false`
+- [x] Upsert then Get returns correct balance
+- [x] Upsert overwrites previous value
+- [x] Reset clears everything
+- [x] WithLock executes function under lock
 
 **Verification:** `go test ./store/...` passes.
 
