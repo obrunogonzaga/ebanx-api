@@ -11,3 +11,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Task 2 — Domain models in `model/model.go`: `Event`, `AccountInfo`, `DepositResponse`, `WithdrawResponse`, `TransferResponse`, and `ErrAccountNotFound` sentinel error.
 - Task 3 — In-memory account store: `AccountStore` interface (`Get`/`Upsert`/`Reset`/`WithLock`) and `MemoryStore` impl backed by `map[string]int` + `sync.RWMutex`, plus unit tests in `store/account_store_test.go`.
 - Task 4 — Account service in `service/account_service.go` (`Reset`/`GetBalance`/`Deposit`/`Withdraw`/`Transfer`) with unit tests. Replaced store `WithLock` with atomic `Transfer(from, to, amount)` to fix reentrant-lock deadlock flagged in `docs/NOTES.md`.
+- `ebanks-reviewer` agent (`.claude/agents/ebanks-reviewer.md`) enforcing SPECS.md/PRD.md contracts, Clean Arch layering, HTTP response rules, atomicity, error mapping, stdlib-only, security, performance, per-layer test coverage, and conventional commits.
+- `ebanks-qa` skill (`.claude/skills/ebanks-qa/SKILL.md`) running gofmt → vet → build → `go test -race` pipeline, stopping at first failure.
