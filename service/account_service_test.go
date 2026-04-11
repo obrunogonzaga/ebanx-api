@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	errUnexpected    = "unexpected err: %v"
+	errUnexpected       = "unexpected err: %v"
 	errExpectedNotFound = "expected ErrAccountNotFound, got %v"
 )
 
