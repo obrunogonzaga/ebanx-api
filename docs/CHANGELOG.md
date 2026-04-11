@@ -15,3 +15,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `ebanks-qa` skill (`.claude/skills/ebanks-qa/SKILL.md`) running gofmt → vet → build → `go test -race` pipeline, stopping at first failure.
 - Task 5 — HTTP handlers in `handler/handler.go`: `HandleReset` (200 "OK"), `HandleBalance` (200 plain text / 404 "0"), `HandleEvent` (deposit/withdraw/transfer with JSON 201 or 404 "0"). Integration tests in `handler/handler_test.go` (10 tests including full EBANX sequence).
 - Task 6 — Wired `main.go`: MemoryStore → AccountService → Handler, routes on `http.ServeMux` (Go 1.22 method patterns), PORT env var (default 8080).
+- Task 7 — Validated against EBANX Ipkiss test suite (https://ebanx.widia.io). All tests green, no discrepancies found. Deployed via Docker + Traefik on VPS with GitHub Actions CI/CD.
+- Task 8 — README with build/run/test instructions, 3-layer architecture diagram, project structure, API endpoint table with curl examples, and configuration reference.

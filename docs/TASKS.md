@@ -139,10 +139,10 @@ Each task maps to one commit. Tasks are ordered so every commit compiles and exi
 
 **Commit:** `test: validate against EBANX automated test suite`
 
-- [ ] Run the server locally
-- [ ] Point EBANX test suite at `http://localhost:8080`
-- [ ] Fix any discrepancies (response format, status codes, edge cases)
-- [ ] All tests green
+- [x] Run the server locally
+- [x] Point EBANX test suite at `http://localhost:8080`
+- [x] Fix any discrepancies (response format, status codes, edge cases)
+- [x] All tests green
 
 **Verification:** EBANX automated suite passes.
 
@@ -152,11 +152,11 @@ Each task maps to one commit. Tasks are ordered so every commit compiles and exi
 
 **Commit:** `docs: add setup and usage instructions to README`
 
-- [ ] How to build: `go build -o ebanx-api .`
-- [ ] How to run: `./ebanx-api` or `PORT=3000 ./ebanx-api`
-- [ ] How to test: `go test ./...`
-- [ ] Brief architecture description
-- [ ] API endpoint summary table
+- [x] How to build: `go build -o ebanx-api .`
+- [x] How to run: `./ebanx-api` or `PORT=3000 ./ebanx-api`
+- [x] How to test: `go test ./...`
+- [x] Brief architecture description
+- [x] API endpoint summary table
 
 **Verification:** Someone can clone, build, run, and test with just the README.
 
